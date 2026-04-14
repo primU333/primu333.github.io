@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasmac Logistics Ltd • Cargo Management</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --tw-color-primary: #00d4ff;
+        }
+        
+        * {
+            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, box-shadow;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 200ms;
+        }
+        
+        .tailwind-ready * {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .logo-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .sidebar-link {
+            position: relative;
+        }
+        
+        .sidebar-link.active::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 28px;
+            width: 5px;
+            background: #00d4ff;
+            border-top-right-radius: 9999px;
+            border-bottom-right-radius: 9999px;
+        }
+
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 25px 50px -12px rgb(0 212 255 / 0.15);
+        }
+
+        .modal {
+            animation: modalPop 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.95) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .data-table tr {
+            transition: all 0.2s ease;
+        }
+        
+        .data-table tr:hover {
+            background-color: rgb(0 212 255 / 0.08);
+        }
+
+        /* Mobile Sidebar */
+        #sidebar {
+            transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        
+        @media (max-width: 1023px) {
+            #sidebar {
+                transform: translateX(-100%);
+            }
+            #sidebar.open {
+                transform: translateX(0);
+            }
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        /* Light mode improvements */
+        .light .bg-white\/5 { background-color: rgb(255 255 255 / 0.7); }
+        .light .border-white\/10 { border-color: rgb(0 0 0 / 0.1); }
+        .light .text-gray-100 { color: rgb(17 24 39); }
+        .light .text-gray-400 { color: rgb(107 114 128); }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">    <!-- Chart.js -->
+</head>
+<body class="tailwind-ready bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100">
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 to-indigo-950 dark:from-gray-950 dark:via-indigo-950 dark:to-gray-950">
+        <div class="max-w-md w-full mx-4">
+            <div class="bg-white/10 dark:bg-white/10 backdrop-blur-2xl border border-white/20 dark:border-white/20 rounded-3xl shadow-2xl p-10">
+                <div class="flex items-center justify-center gap-x-3 mb-8">
+                    <!-- <div class="w-10 h-10 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-2xl flex items-center justify-center">
+                        <i class="fa fa-truck text-white text-2xl"></i>
+                    </div> -->
+                    <h1 class="logo-font text-4xl text-center font-semibold tracking-tighter text-white">Kasmac Logistics Limited</h1>
+                </div>
+                
+                <h2 class="text-2xl font-semibold text-white text-center mb-2">Welcome back</h2>
+                <p class="text-gray-300 text-center mb-8">Sign in to manage your cargo empire</p>
+
+                <div class="space-y-6">
+                    <div onclick="loginAs('staff')" 
+                         class="group cursor-pointer flex items-center gap-x-4 p-4 rounded-2xl border border-white/10 hover:border-cyan-400 bg-white/5 hover:bg-white/10">
+                        <div class="w-10 h-10 bg-emerald-500/10 text-emerald-400 rounded-2xl flex items-center justify-center">
+                            <i class="fa fa-user text-xl"></i>
+                        </div>
+                        <div class="flex-1 text-white">
+                            <div class="font-medium">Staff • Data Entry</div>
+                            <div class="text-sm text-gray-300">Create orders • Update status • Generate receipts</div>
+                        </div>
+                        <i class="fa fa-arrow-right text-cyan-400 group-hover:translate-x-1"></i>
+                    </div>
+
+                    <div onclick="loginAs('admin')" 
+                         class="group cursor-pointer flex items-center gap-x-4 p-4 rounded-2xl border border-white/10 hover:border-cyan-400 bg-white/5 hover:bg-white/10">
+                        <div class="w-10 h-10 bg-violet-500/10 text-violet-400 rounded-2xl flex items-center justify-center">
+                            <i class="fa fa-shield text-xl"></i>
+                        </div>
+                        <div class="flex-1 text-white">
+                            <div class="font-medium">Admin • Manager</div>
+                            <div class="text-sm text-gray-300">Full analytics • Pricing rules • Reports</div>
+                        </div>
+                        <i class="fa fa-arrow-right text-cyan-400 group-hover:translate-x-1"></i>
+                    </div>
+
+                    <div onclick="loginAs('superadmin')" 
+                         class="group cursor-pointer flex items-center gap-x-4 p-4 rounded-2xl border border-white/10 hover:border-cyan-400 bg-white/5 hover:bg-white/10">
+                        <div class="w-10 h-10 bg-amber-500/10 text-amber-400 rounded-2xl flex items-center justify-center">
+                            <i class="fa fa-superpowers text-xl"></i>
+                        </div>
+                        <div class="flex-1 text-white">
+                            <div class="font-medium">Super Admin • Owner</div>
+                            <div class="text-sm text-gray-300">System control • Manage users • Export data</div>
+                        </div>
+                        <i class="fa fa-arrow-right text-cyan-400 group-hover:translate-x-1"></i>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center text-xs text-gray-400 flex items-center justify-center gap-x-2">
+                    <i class="fa fa-lock"></i>
+                    <span>@2026 Kasmac Logistics Ltd. All rights reserved.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="main-app" class="hidden min-h-screen flex flex-col lg:flex-row">
+        
+        <!-- SIDEBAR (Mobile-friendly drawer) -->
+        <div id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white dark:bg-white/5 backdrop-blur-2xl border-r border-gray-200 dark:border-white/10 flex flex-col lg:static lg:translate-x-0 shadow-2xl lg:shadow-none">
+            
+            <!-- Logo -->
+            <div class="px-8 pt-8 pb-6 flex items-center gap-x-3 border-b border-gray-200 dark:border-white/10">
+                <!-- <div class="w-9 h-9 bg-gradient-to-br from-cyan-400 to-blue-600 rounded-2xl flex items-center justify-center shadow-inner">
+                    <i class="fa fa-truck text-white text-2xl rotate-12"></i>
+                </div> -->
+                <h1 class="logo-font text-3xl font-semibold tracking-tighter">Kasmac Logistics Ltd</h1>
+                <button onclick="toggleSidebar()" class="ml-auto lg:hidden text-2xl text-gray-400 hover:text-gray-600 dark:hover:text-white">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto" id="nav-menu">
+                <!-- Populated by JS -->
+            </nav>
+
+            <!-- Bottom bar -->
+            <div class="p-4 border-t border-gray-200 dark:border-white/10">
+                <div class="flex items-center gap-x-3 px-4 py-3 rounded-2xl bg-gray-100 dark:bg-white/5">
+                    <div id="user-avatar" class="w-9 h-9 bg-cyan-400 text-white rounded-2xl flex items-center justify-center font-semibold text-lg">JD</div>
+                    <div class="flex-1">
+                        <div id="user-name" class="font-medium"></div>
+                        <div id="user-role-badge" class="text-xs px-2.5 py-0.5 inline-block rounded-full bg-emerald-400 text-emerald-950 font-medium"></div>
+                    </div>
+                    <button onclick="logout()" 
+                            class="text-gray-400 hover:text-red-400 p-2 rounded-xl hover:bg-gray-200 dark:hover:bg-white/10">
+                        <i class="fa fa-box-arrow-right"></i>
+                    </button>
+                </div>
+                
+                <!-- Theme toggle -->
+                <div onclick="toggleTheme()" 
+                     class="mt-4 flex items-center justify-between px-4 py-3 text-sm font-medium cursor-pointer rounded-2xl hover:bg-gray-100 dark:hover:bg-white/10">
+                    <div class="flex items-center gap-x-3">
+                        <i id="theme-icon" class="fa fa-sun-o text-lg"></i>
+                        <span>Dark / Light Mode</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Overlay for mobile -->
+        <div onclick="if(window.innerWidth < 1024) toggleSidebar()" 
+             id="sidebar-overlay"
+             class="hidden fixed inset-0 bg-black/60 z-40 lg:hidden"></div>
+
+        <!-- MAIN CONTENT -->
+        <div class="flex-1 flex flex-col min-h-screen lg:ml-0">
+            
+            <!-- Top Navbar -->
+            <div class="h-16 bg-white dark:bg-white/5 backdrop-blur-xl border-b border-gray-200 dark:border-white/10 px-4 lg:px-8 flex items-center justify-between">
+                <div class="flex items-center">
+                    <button onclick="toggleSidebar()" class="lg:hidden mr-4 text-2xl text-gray-500 dark:text-gray-300">
+                        <i class="fa fa-bars"></i>
+                    </button>
+                    <h2 id="page-title" class="text-2xl font-semibold logo-font tracking-tight">Dashboard</h2>
+                </div>
+                
+                <div class="flex items-center gap-x-4 lg:gap-x-6">
+                    <!-- Search -->
+                    <div class="relative hidden md:block">
+                        <input id="global-search" 
+                               type="text" 
+                               placeholder="Search orders or clients..." 
+                               onkeyup="if(event.key==='Enter') handleGlobalSearch()"
+                               class="bg-gray-100 dark:bg-white/10 border border-gray-200 dark:border-white/20 focus:border-cyan-400 rounded-3xl py-3 pl-12 pr-6 w-72 text-sm placeholder:text-gray-400 focus:outline-none">
+                        <i class="fa fa-search absolute left-5 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    </div>
+
+                    <div onclick="showNotifications()" class="relative cursor-pointer">
+                        <i class="fa fa-bell text-2xl text-gray-500 dark:text-gray-300"></i>
+                        <span id="notification-count" 
+                              class="absolute -top-1 -right-1 bg-red-500 text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center text-white">3</span>
+                    </div>
+
+                    <div class="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-x-2">
+                        <i class="fa fa-calendar"></i>
+                        <span id="current-date"></span>
+                    </div>
+
+                    <div id="top-role" 
+                         class="text-xs font-medium px-4 py-2 rounded-3xl flex items-center gap-x-1 bg-gradient-to-r from-cyan-400/10 to-blue-400/10 text-cyan-400">
+                        <i class="fa fa-check-circle"></i>
+                        <span id="top-role-text"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE CONTENT -->
+            <div class="flex-1 overflow-auto p-4 lg:p-8" id="content-area">
+                <!-- Dynamically loaded -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <!-- Add Client Modal -->
+    <div onclick="if(event.target.id === 'add-client-modal')hideModal('add-client-modal')" 
+         id="add-client-modal"
+         class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[9999] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="modal bg-white dark:bg-white/10 backdrop-blur-2xl border border-gray-200 dark:border-white/20 w-full max-w-lg mx-4 rounded-3xl p-8">
+            <h3 class="text-2xl font-semibold mb-6 dark:text-white">New Client</h3>
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-xs uppercase mb-1 text-gray-500 dark:text-gray-400">Full Name</label>
+                    <input id="client-name" type="text" class="w-full bg-white dark:bg-white/10 border border-gray-200 dark:border-white/20 rounded-2xl px-5 py-4 focus:border-cyan-400 outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-xs uppercase mb-1 text-gray-500 dark:text-gray-400">Phone Number</label>
+                        <input id="client-phone" type="tel" class="w-full bg-white dark:bg-white/10 border border-gray-200 dark:border-white/20 rounded-2xl px-5 py-4 focus:border-cyan-400 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase mb-1 text-gray-500 dark:text-gray-400">Email (optional)</label>
+                        <input id="client-email" type="email" class="w-full bg-white dark:bg-white/10 border border-gray-200 dark:border-white/20 rounded-2xl px-5 py-4 focus:border-cyan-400 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs uppercase mb-1 text-gray-500 dark:text-gray-400">Physical Address</label>
+                    <input id="client-address" type="text" class="w-full bg-white dark:bg-white/10 border border-gray-200 dark:border-white/20 rounded-2xl px-5 py-4 focus:border-cyan-400 outline-none">
+                </div>
+                <div class="flex gap-4">
+                    <button onclick="hideModal('add-client-modal')" 
+                            class="flex-1 py-4 font-medium border border-gray-300 dark:border-white/30 rounded-2xl dark:text-white">Cancel</button>
+                    <button onclick="saveNewClient()" 
+                            class="flex-1 py-4 font-medium bg-cyan-400 hover:bg-cyan-300 text-black rounded-2xl">Save Client</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Order Modal (unchanged but responsive) -->
+    <div onclick="if(event.target.id === 'new-order-modal')hideModal('new-order-modal')" 
+         id="new-order-modal"
+         class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[9999] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="modal bg-white dark:bg-white/10 backdrop-blur-2xl border border-gray-200 dark:border-white/20 w-full max-w-3xl mx-4 rounded-3xl p-6 lg:p-8 max-h-[90vh] overflow-auto">
+            <h3 class="text-2xl font-semibold mb-6 flex items-center justify-between dark:text-white">
+                Create New Shipment
+                <span onclick="hideModal('new-order-modal')" class="cursor-pointer text-3xl leading-none">&times;</span>
+            </h3>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Left form -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div>
+                        <label class="block text-xs uppercase mb-2 text-gray-500 dark:text-gray-400">Select Client</label>
+                        <select id="order-client-select" class="w-full bg-white dark:bg-white/10 border border-gray-200 dark:border-white/20 rounded-2xl px-5 py-4 focus:border-cyan-400 outline-none"></select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs uppercase mb-2 text-gray-500 dark:text-gray-400">Destination</label>
+                        <input id="order-destination" type="text" placeholder="Kampala → Dubai" 
+                               class="w-full bg-white dark:bg-white/10 border border-gray-200 dark:border-white/20 rounded-2xl px-5 py-4 focus:border-cyan-400 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs uppercase mb-2 text-gray-500 dark:text-gray-400">Delivery Method</label>
+                        <div class="grid grid-cols-3 gap-3">
+                            <label onclick="selectDelivery(this)" data-method="air" 
+                                   class="delivery-pill flex flex-col items-center py-4 border border-gray-200 dark:border-white/30 hover:border-cyan-400 rounded-2xl cursor-pointer">
+                                <i class="fa fa-plane text-2xl mb-1"></i>
+                                <span class="text-sm font-medium">Air</span>
+                            </label>
+                            <label onclick="selectDelivery(this)" data-method="sea" 
+                                   class="delivery-pill flex flex-col items-center py-4 border border-gray-200 dark:border-white/30 hover:border-cyan-400 rounded-2xl cursor-pointer">
+                                <i class="fa fa-ship text-2xl mb-1"></i>
+                                <span class="text-sm font-medium">Sea</span>
+                            </label>
+                            <label onclick="selectDelivery(this)" data-method="pickup" 
+                                   class="delivery-pill flex flex-col items-center py-4 border border-gray-200 dark:border-white/30 hover:border-cyan-400 rounded-2xl cursor-pointer">
+                                <i class="fa fa-truck text-2xl mb-1"></i>
+                                <span class="text-sm font-medium">Pickup</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between mb-3">
+                            <label class="block text-xs uppercase text-gray-500 dark:text-gray-400">Package Items</label>
+                            <button onclick="addItemRow()" class="text-cyan-400 text-sm flex items-center gap-x-1">
+                                <i class="fa fa-plus"></i> Add Item
+                            </button>
+                        </div>
+                        <div id="items-container" class="space-y-4 max-h-80 overflow-auto"></div>
+                    </div>
+                </div>
+
+                <!-- Pricing Preview -->
+                <div class="lg:col-span-5 bg-gray-50 dark:bg-white/5 rounded-3xl p-6 sticky top-0">
+                    <h4 class="font-medium mb-6 dark:text-white">Live Pricing Preview</h4>
+                    <div id="pricing-breakdown" class="space-y-4 text-sm"></div>
+                    <div class="border-t border-gray-200 dark:border-white/20 pt-6 mt-6">
+                        <div class="flex justify-between text-xl">
+                            <span class="font-medium dark:text-white">Total</span>
+                            <span id="order-total-display" class="font-semibold text-4xl text-cyan-400">UGX 0</span>
+                        </div>
+                    </div>
+                    <button onclick="createNewOrder()" 
+                            class="mt-8 w-full py-6 bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-semibold rounded-3xl text-lg flex items-center justify-center gap-x-3">
+                        CREATE &amp; PRINT RECEIPT
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div onclick="if(event.target.id === 'receipt-modal')hideModal('receipt-modal')" 
+         id="receipt-modal"
+         class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[9999] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" class="modal bg-white text-gray-900 w-full max-w-lg mx-4 rounded-3xl p-8 shadow-2xl">
+            <div id="receipt-content" class="text-sm leading-relaxed"></div>
+            <div class="flex gap-3 mt-8">
+                <button onclick="hideModal('receipt-modal')" class="flex-1 py-4 text-sm font-medium border border-gray-300 rounded-2xl">Close</button>
+                <button onclick="printReceipt()" class="flex-1 py-4 text-sm font-medium bg-black text-white rounded-2xl flex items-center justify-center gap-x-2">
+                    <i class="fa fa-print"></i> Print Receipt
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRICING MANAGEMENT MODAL (NEW) -->
+    <div onclick="if(event.target.id === 'pricing-modal')hideModal('pricing-modal')" 
+         id="pricing-modal"
+         class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[9999] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="modal bg-white dark:bg-white/10 backdrop-blur-2xl border border-gray-200 dark:border-white/20 w-full max-w-2xl mx-4 rounded-3xl p-8">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-semibold dark:text-white" id="modal-pricing-title">Manage Pricing Rules</h3>
+                <button onclick="hideModal('pricing-modal')" class="text-3xl leading-none text-gray-400">&times;</button>
+            </div>
+
+            <div class="flex border-b border-gray-200 dark:border-white/20 mb-6">
+                <button onclick="switchPricingTab(0)" id="tab-weight" 
+                        class="pricing-tab flex-1 pb-4 text-center font-medium border-b-2 border-transparent hover:text-cyan-400 active">Weight Tiers</button>
+                <button onclick="switchPricingTab(1)" id="tab-category" 
+                        class="pricing-tab flex-1 pb-4 text-center font-medium border-b-2 border-transparent hover:text-cyan-400">Categories &amp; Sub-rules</button>
+            </div>
+
+            <!-- WEIGHT TAB -->
+            <div id="weight-tab-content">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="font-medium dark:text-white">Weight-Based Pricing (UGX per kg)</h4>
+                    <button onclick="showAddWeightRule()" 
+                            class="flex items-center gap-x-2 text-cyan-400 text-sm font-medium">
+                        <i class="fa fa-plus"></i> Add Tier
+                    </button>
+                </div>
+                <table class="w-full text-sm" id="weight-rules-table">
+                    <thead>
+                        <tr class="border-b border-gray-200 dark:border-white/20 text-gray-500 dark:text-gray-400">
+                            <th class="text-left py-3">Min (kg)</th>
+                            <th class="text-left py-3">Max (kg)</th>
+                            <th class="text-right py-3">Price / kg</th>
+                            <th class="w-20"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="weight-rules-body" class="divide-y divide-gray-200 dark:divide-white/20"></tbody>
+                </table>
+            </div>
+
+            <!-- CATEGORY TAB -->
+            <div id="category-tab-content" class="hidden">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="font-medium dark:text-white">Category Pricing</h4>
+                    <button onclick="showAddCategoryModal()" 
+                            class="flex items-center gap-x-2 text-cyan-400 text-sm font-medium">
+                        <i class="fa fa-plus"></i> Add Category
+                    </button>
+                </div>
+                <div id="category-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+
+            <div class="mt-8 flex justify-end">
+                <button onclick="hideModal('pricing-modal')" 
+                        class="px-8 py-3 font-medium border border-gray-300 dark:border-white/30 rounded-2xl dark:text-white">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Weight Rule Sub-modal -->
+    <div onclick="if(event.target.id === 'add-weight-modal')hideModal('add-weight-modal')" 
+         id="add-weight-modal"
+         class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[10000] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" class="modal bg-white dark:bg-white/10 backdrop-blur-2xl border border-gray-200 dark:border-white/20 w-full max-w-md mx-4 rounded-3xl p-8">
+            <h4 class="font-semibold mb-6 dark:text-white">Add Weight Tier</h4>
+            <div class="space-y-6">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs uppercase mb-1 text-gray-500 dark:text-gray-400">Min kg</label>
+                        <input id="new-min-kg" type="number" step="0.1" class="w-full bg-white dark:bg-white/10 border border-gray-200 dark:border-white/20 rounded-2xl px-5 py-4">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase mb-1 text-gray-500 dark:text-gray-400">Max kg</label>
+                        <input id="new-max-kg" type="number" step="0.1" class="w-full bg-white dark:bg-white/10 border border-gray-200 dark:border-white/20 rounded-2xl px-5 py-4">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs uppercase mb-1 text-gray-500 dark:text-gray-400">Price per kg (UGX)</label>
+                    <input id="new-tier-price" type="number" class="w-full bg-white dark:bg-white/10 border border-gray-200 dark:border-white/20 rounded-2xl px-5 py-4">
+                </div>
+                <button onclick="saveNewWeightRule()" 
+                        class="w-full py-4 bg-cyan-400 text-black font-semibold rounded-3xl">Save Tier</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Category Sub-modal -->
+    <div onclick="if(event.target.id === 'add-category-modal')hideModal('add-category-modal')" 
+         id="add-category-modal"
+         class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[10000] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" class="modal bg-white dark:bg-white/10 backdrop-blur-2xl border border-gray-200 dark:border-white/20 w-full max-w-md mx-4 rounded-3xl p-8">
+            <h4 class="font-semibold mb-6 dark:text-white">Add New Category</h4>
+            <div class="space-y-6">
+                <input id="new-category-name" placeholder="Category name e.g. Documents" 
+                       class="w-full bg-white dark:bg-white/10 border border-gray-200 dark:border-white/20 rounded-2xl px-5 py-4">
+                <div>
+                    <label class="block text-xs uppercase mb-1 text-gray-500 dark:text-gray-400">Base Price (UGX)</label>
+                    <input id="new-category-base" type="number" value="15000" class="w-full bg-white dark:bg-white/10 border border-gray-200 dark:border-white/20 rounded-2xl px-5 py-4">
+                </div>
+                <button onclick="saveNewCategory()" class="w-full py-4 bg-cyan-400 text-black font-semibold rounded-3xl">Save Category</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ====================== TAILWIND INIT ======================
+        function initTailwind() {
+            tailwind.config = {
+                content: [],
+                theme: { extend: { colors: { primary: '#00d4ff' } } },
+                darkMode: 'class'
+            }
+        }
+
+        // ====================== GLOBAL STATE ======================
+        let currentUser = null
+        let currentRole = null
+        let clients = []
+        let orders = []
+        let pricingRules = {
+            weight: [
+                { min: 0, max: 3, price: 12000 },
+                { min: 3.1, max: 10, price: 8500 },
+                { min: 10.1, max: 20, price: 6500 },
+                { min: 20.1, max: Infinity, price: 4500 }
+            ],
+            categories: {
+                "Phones": { base: 45000, sub: { "iPhone (New)": 120000, "iPhone (Used)": 65000, "Android (High-end)": 80000, "Android (Low-end)": 35000 } },
+                "Electronics": { base: 32000, sub: {} },
+                "Herbal Products": { base: 18000, sub: { "0.5 Litre": 28000, "1 Litre": 45000 } },
+                "Clothes": { base: 8000, sub: {} },
+                "Other": { base: 15000, sub: {} }
+            }
+        }
+
+        // ====================== DEMO DATA ======================
+        function loadDemoData() {
+            clients = [
+                { id: 1, name: "Amina Nakato", phone: "+256 772 345 678", email: "amina@email.com", address: "Kampala, Uganda", shipments: 8 },
+                { id: 2, name: "Robert Mugisha", phone: "+256 701 987 654", email: "", address: "Entebbe, Uganda", shipments: 3 },
+                { id: 3, name: "Fatima Okello", phone: "+256 755 112 233", email: "fatima@business.co.ug", address: "Jinja, Uganda", shipments: 12 }
+            ]
+            orders = [
+                { id: "CL-240801", clientId: 1, clientName: "Amina Nakato", date: "2026-04-08", staff: "Sarah", destination: "Dubai, UAE", method: "air", status: "Delivered", total: 245000, items: [{ name: "iPhone 15 Pro", category: "Phones", sub: "iPhone (New)", weight: 0.8, qty: 2 }] },
+                { id: "CL-240802", clientId: 2, clientName: "Robert Mugisha", date: "2026-04-09", staff: "Michael", destination: "Mombasa, Kenya", method: "sea", status: "In Transit", total: 89000, items: [{ name: "Herbal Oil", category: "Herbal Products", sub: "1 Litre", weight: 12, qty: 1 }] }
+            ]
+        }
+
+        // ====================== ROLE MENUS ======================
+        const roleMenus = {
+            staff: [{ icon: "fa-tachometer", label: "Dashboard", view: "dashboard" }, { icon: "fa-users", label: "Clients", view: "clients" }, { icon: "fa-cart-arrow-down", label: "Orders", view: "orders" }, { icon: "fa-file-text-o", label: "Receipts", view: "receipts" }],
+            admin: [{ icon: "fa-tachometer", label: "Dashboard", view: "dashboard" }, { icon: "fa-users", label: "Clients", view: "clients" }, { icon: "fa-cart-arrow-down", label: "Orders", view: "orders" }, { icon: "fa-pie-chart", label: "Analytics", view: "analytics" }, { icon: "fa-tags", label: "Pricing Engine", view: "pricing" }, { icon: "fa-file-text-o", label: "Receipts", view: "receipts" }],
+            superadmin: [{ icon: "fa-tachometer", label: "Dashboard", view: "dashboard" }, { icon: "fa-users", label: "Clients", view: "clients" }, { icon: "fa-cart-arrow-down", label: "Orders", view: "orders" }, { icon: "fa-pie-chart", label: "Analytics", view: "analytics" }, { icon: "fa-tags", label: "Pricing Engine", view: "pricing" }, { icon: "fa-cog", label: "Staff", view: "staff" }, { icon: "fa-file-text-o", label: "Receipts", view: "receipts" }, { icon: "fa-file-pdf-o", label: "Export", view: "export" }]
+        }
+
+        // ====================== UTILITIES ======================
+        function formatUGX(amount) {
+            return "UGX " + Number(amount).toLocaleString('en-US')
+        }
+
+        function generateOrderId() {
+            const prefix = "CL-"
+            const d = new Date()
+            return prefix + String(d.getFullYear()).slice(2) + String(d.getMonth()+1).padStart(2,'0') + String(Math.floor(Math.random()*999)+100)
+        }
+
+        function calculateItemPrice(item) {
+            const catRules = pricingRules.categories[item.category] || { base: 15000, sub: {} }
+            if (item.sub && catRules.sub[item.sub]) return catRules.sub[item.sub]
+            let pricePerKg = 15000
+            for (let rule of pricingRules.weight) {
+                if (item.weight >= rule.min && (rule.max === Infinity || item.weight <= rule.max)) {
+                    pricePerKg = rule.price
+                    break
+                }
+            }
+            return Math.round(catRules.base + (pricePerKg * item.weight) * item.qty)
+        }
+
+        function calculateOrderTotal(items) {
+            return items.reduce((sum, item) => sum + calculateItemPrice(item), 0)
+        }
+
+        // ====================== AUTH ======================
+        function loginAs(role) {
+            currentRole = role
+            currentUser = {
+                name: role === 'staff' ? "Sarah Nakitto" : role === 'admin' ? "Michael Okello" : "Super Admin",
+                role: role === 'staff' ? "Staff" : role === 'admin' ? "Administrator" : "Super Administrator"
+            }
+            document.getElementById('login-screen').classList.add('hidden')
+            document.getElementById('main-app').classList.remove('hidden')
+            document.getElementById('main-app').classList.add('flex')
+            renderSidebar()
+            loadDashboard()
+            updateTopBar()
+        }
+
+        function logout() { if (confirm("Log out?")) location.reload() }
+
+        function updateTopBar() {
+            document.getElementById('user-name').textContent = currentUser.name
+            document.getElementById('user-role-badge').innerHTML = `<i class="fa fa-circle-thin mr-1"></i>${currentUser.role}`
+            document.getElementById('top-role-text').textContent = currentUser.role
+            document.getElementById('current-date').innerHTML = new Date().toLocaleDateString('en-GB', { weekday:'short', month:'short', day:'numeric' })
+        }
+
+        // ====================== SIDEBAR & NAV ======================
+        function renderSidebar() {
+            const container = document.getElementById('nav-menu')
+            container.innerHTML = ''
+            const menuItems = roleMenus[currentRole] || roleMenus.staff
+            menuItems.forEach(item => {
+                const div = document.createElement('div')
+                div.className = `sidebar-link flex items-center gap-x-4 px-6 py-4 rounded-2xl text-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-white/10 ${item.view === 'dashboard' ? 'active bg-gray-100 dark:bg-white/10' : ''}`
+                div.innerHTML = `<i class="fa ${item.icon} w-5"></i><span>${item.label}</span>`
+                div.onclick = () => { navigateTo(item.view); if (window.innerWidth < 1024) toggleSidebar() }
+                container.appendChild(div)
+            })
+        }
+
+        function navigateTo(view) {
+            document.querySelectorAll('.sidebar-link').forEach(el => el.classList.remove('active'))
+            document.getElementById('page-title').textContent = {
+                dashboard: 'Dashboard',
+                clients: 'Clients',
+                orders: 'All Shipments',
+                analytics: 'Analytics & Reports',
+                pricing: 'Pricing Engine',
+                staff: 'Staff Management',
+                receipts: 'Receipts & Tracking',
+                export: 'Export & Logs'
+            }[view] || 'Dashboard'
+
+            if (view === 'dashboard') loadDashboard()
+            else if (view === 'clients') loadClientsView()
+            else if (view === 'orders') loadOrdersView()
+            else if (view === 'analytics') loadAnalyticsView()
+            else if (view === 'pricing') loadPricingView()
+            else if (view === 'staff') loadStaffView()
+            else if (view === 'receipts') loadReceiptsView()
+            else if (view === 'export') loadExportView()
+
+            renderSidebar()
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar')
+            const overlay = document.getElementById('sidebar-overlay')
+            sidebar.classList.toggle('open')
+            overlay.classList.toggle('hidden')
+        }
+
+        // ====================== THEME ======================
+        function toggleTheme() {
+            const html = document.documentElement
+            html.classList.toggle('dark')
+            const isDark = html.classList.contains('dark')
+            document.getElementById('theme-icon').className = isDark ? 'fa fa-moon text-lg' : 'fa fa-sun text-lg'
+            localStorage.setItem('theme', isDark ? 'dark' : 'light')
+        }
+
+        // ====================== DASHBOARD ======================
+        function loadDashboard() {
+            const area = document.getElementById('content-area')
+            let totalRevenue = orders.reduce((sum, o) => sum + o.total, 0)
+            let active = orders.filter(o => o.status !== "Delivered").length
+
+            area.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+                <div class="card-hover bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-3xl p-6">
+                    <p class="text-xs uppercase tracking-widest text-cyan-400">Total Revenue</p>
+                    <p class="text-4xl font-semibold mt-2 dark:text-white">${formatUGX(totalRevenue)}</p>
+                    <p class="text-emerald-400 text-sm mt-4 flex items-center"><i class="fa fa-line-chart mr-1"></i>+18% this month</p>
+                </div>
+                <div class="card-hover bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-3xl p-6">
+                    <p class="text-xs uppercase tracking-widest text-cyan-400">Active Shipments</p>
+                    <p class="text-4xl font-semibold mt-2 dark:text-white">${active}</p>
+                    <p class="text-amber-400 text-sm mt-4">4 in transit • 2 processing</p>
+                </div>
+                <div class="card-hover bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-3xl p-6">
+                    <p class="text-xs uppercase tracking-widest text-cyan-400">Clients Today</p>
+                    <p class="text-4xl font-semibold mt-2 dark:text-white">7</p>
+                    <p class="text-gray-400 text-sm mt-4">+2 yesterday</p>
+                </div>
+                <div class="card-hover bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-3xl p-6">
+                    <p class="text-xs uppercase tracking-widest text-cyan-400">Avg Order</p>
+                    <p class="text-4xl font-semibold mt-2 dark:text-white">UGX 68k</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+                <div class="lg:col-span-2 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-3xl p-6 lg:p-8">
+                    <h3 class="font-semibold mb-6 dark:text-white">Revenue Trend</h3>
+                    <canvas id="revenueChart" class="w-full h-72"></canvas>
+                </div>
+                <div class="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-3xl p-6 lg:p-8">
+                    <h3 class="font-semibold mb-6 dark:text-white">Shipments by Category</h3>
+                    <canvas id="categoryChart" class="w-full h-72"></canvas>
+                </div>
+            </div>
+
+            <div class="mt-8">
+                <h3 class="font-semibold mb-4 dark:text-white">Recent Shipments</h3>
+                <div class="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-3xl overflow-hidden">
+                    <table class="w-full data-table">
+                        <thead><tr class="border-b border-gray-200 dark:border-white/10 text-xs uppercase text-gray-500 dark:text-gray-400"><th class="text-left px-6 py-5">Order</th><th class="text-left px-6 py-5">Client</th><th class="text-left px-6 py-5">Destination</th><th class="px-6 py-5">Status</th><th class="text-right px-6 py-5">Amount</th></tr></thead>
+                        <tbody id="recent-orders-body"></tbody>
+                    </table>
+                </div>
+            </div>`
+
+            const tbody = document.getElementById('recent-orders-body')
+            tbody.innerHTML = orders.slice(0,4).map(o => `
+                <tr onclick="viewOrder('${o.id}')" class="cursor-pointer border-b border-gray-100 dark:border-white/10 last:border-none">
+                    <td class="px-6 py-5 font-medium">${o.id}</td>
+                    <td class="px-6 py-5">${o.clientName}</td>
+                    <td class="px-6 py-5">${o.destination}</td>
+                    <td class="px-6 py-5"><span class="px-3 py-1 rounded-3xl text-xs ${o.status==='Delivered'?'bg-emerald-100 text-emerald-700 dark:bg-emerald-400 dark:text-emerald-950':'bg-amber-100 text-amber-700 dark:bg-amber-400 dark:text-amber-950'}">${o.status}</span></td>
+                    <td class="px-6 py-5 text-right font-semibold">${formatUGX(o.total)}</td>
+                </tr>`).join('')
+
+            setTimeout(() => {
+                new Chart(document.getElementById('revenueChart'), { type:'line', data:{ labels:['Apr 1','Apr 4','Apr 6','Apr 8','Apr 9','Apr 10'], datasets:[{ label:'Revenue', data:[120000,450000,320000,680000,210000,540000], borderColor:'#00d4ff', tension:0.4, borderWidth:3 }] }, options:{ plugins:{legend:{display:false}}, scales:{y:{grid:{color:'rgba(0,0,0,0.1)'}}} } })
+                new Chart(document.getElementById('categoryChart'), { type:'doughnut', data:{ labels:['Phones','Herbal','Electronics','Clothes'], datasets:[{ data:[42,28,18,12], backgroundColor:['#00d4ff','#a78bfa','#f472b6','#fb923c'] }] }, options:{ cutout:'78%' } })
+            }, 200)
+        }
+
+        function viewOrder(id) {
+            const order = orders.find(o => o.id === id)
+            if (order) alert(`📦 ${order.id}\nClient: ${order.clientName}\nTotal: ${formatUGX(order.total)}\nStatus: ${order.status}`)
+        }
+
+        // ====================== CLIENTS ======================
+        function loadClientsView() {
+            const area = document.getElementById('content-area')
+            area.innerHTML = `
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                <h3 class="text-2xl font-semibold dark:text-white">All Clients</h3>
+                <button onclick="showAddClientModal()" class="flex items-center gap-x-3 bg-cyan-400 text-black font-medium px-6 py-4 rounded-3xl">+ New Client</button>
+            </div>
+            <div class="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-3xl overflow-hidden">
+                <table class="w-full data-table"><thead><tr class="border-b border-gray-200 dark:border-white/10 text-xs uppercase text-gray-500 dark:text-gray-400"><th class="text-left px-8 py-5">Name</th><th class="text-left px-8 py-5">Phone</th><th class="text-left px-8 py-5">Address</th><th class="text-center px-8 py-5">Shipments</th><th></th></tr></thead><tbody id="clients-table-body"></tbody></table>
+            </div>`
+            renderClientsTable()
+        }
+
+        function renderClientsTable() {
+            const tbody = document.getElementById('clients-table-body')
+            if (!tbody) return
+            tbody.innerHTML = clients.map(c => `
+                <tr class="border-b border-gray-100 dark:border-white/10 last:border-none">
+                    <td class="px-8 py-6 font-medium">${c.name}</td>
+                    <td class="px-8 py-6">${c.phone}</td>
+                    <td class="px-8 py-6">${c.address}</td>
+                    <td class="px-8 py-6 text-center">${c.shipments}</td>
+                    <td class="px-8 py-6"><button onclick="viewClientHistory(${c.id});event.stopImmediatePropagation()" class="text-xs px-5 py-2 border border-gray-300 dark:border-white/30 rounded-2xl">History</button></td>
+                </tr>`).join('')
+        }
+
+        function showAddClientModal() { document.getElementById('add-client-modal').classList.remove('hidden'); document.getElementById('add-client-modal').classList.add('flex') }
+        function hideModal(id) {
+            const m = document.getElementById(id)
+            m.classList.remove('flex')
+            m.classList.add('hidden')
+        }
+
+        function saveNewClient() {
+            const name = document.getElementById('client-name').value.trim()
+            const phone = document.getElementById('client-phone').value.trim()
+            if (!name || !phone) return alert("Name & phone required")
+            clients.unshift({ id: Date.now(), name, phone, email: document.getElementById('client-email').value, address: document.getElementById('client-address').value || 'Not provided', shipments: 0 })
+            hideModal('add-client-modal')
+            renderClientsTable()
+        }
+
+        function viewClientHistory(id) {
+            const c = clients.find(cl => cl.id === id)
+            if (c) alert(`📋 ${c.name}\nShipments: ${c.shipments}`)
+        }
+
+        // ====================== ORDERS ======================
+        let currentOrderItems = []
+
+        function loadOrdersView() {
+            const area = document.getElementById('content-area')
+            area.innerHTML = `
+            <div class="flex justify-between mb-6">
+                <h3 class="text-2xl font-semibold dark:text-white">All Shipments</h3>
+                <button onclick="showNewOrderModal()" class="flex items-center gap-x-3 bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-semibold px-8 py-4 rounded-3xl">+ NEW SHIPMENT</button>
+            </div>
+            <div class="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-3xl overflow-hidden">
+                <table class="w-full data-table"><thead><tr class="border-b border-gray-200 dark:border-white/10 text-xs uppercase text-gray-500 dark:text-gray-400"><th class="text-left px-8 py-5">Order</th><th class="text-left px-8 py-5">Client</th><th class="text-left px-8 py-5">Date</th><th class="px-8 py-5">Status</th><th class="text-right px-8 py-5">Total</th></tr></thead><tbody id="orders-table-body"></tbody></table>
+            </div>`
+            renderOrdersTable()
+        }
+
+        function renderOrdersTable() {
+            const tbody = document.getElementById('orders-table-body')
+            tbody.innerHTML = orders.map(o => `
+                <tr onclick="viewOrder('${o.id}')" class="cursor-pointer border-b border-gray-100 dark:border-white/10">
+                    <td class="px-8 py-6 font-medium">${o.id}</td>
+                    <td class="px-8 py-6">${o.clientName}</td>
+                    <td class="px-8 py-6">${o.date}</td>
+                    <td class="px-8 py-6"><span class="px-3 py-1 rounded-3xl text-xs ${o.status==='Delivered'?'bg-emerald-100 text-emerald-700 dark:bg-emerald-400 dark:text-emerald-950':o.status==='In Transit'?'bg-amber-100 text-amber-700 dark:bg-amber-400 dark:text-amber-950':'bg-blue-100 text-blue-700 dark:bg-blue-400 dark:text-blue-950'}">${o.status}</span></td>
+                    <td class="px-8 py-6 text-right font-semibold">${formatUGX(o.total)}</td>
+                </tr>`).join('')
+        }
+
+        function showNewOrderModal() {
+            currentOrderItems = []
+            document.getElementById('new-order-modal').classList.remove('hidden')
+            document.getElementById('new-order-modal').classList.add('flex')
+            const select = document.getElementById('order-client-select')
+            select.innerHTML = `<option value="">Select client...</option>` + clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('')
+            renderOrderItems()
+        }
+
+        function selectDelivery(el) {
+            document.querySelectorAll('.delivery-pill').forEach(e => e.classList.remove('border-cyan-400','bg-cyan-400/10'))
+            el.classList.add('border-cyan-400','bg-cyan-400/10')
+        }
+
+        function addItemRow() {
+            currentOrderItems.push({ name: "", category: "Phones", sub: "", weight: 1, qty: 1 })
+            renderOrderItems()
+        }
+
+        function renderOrderItems() {
+            const container = document.getElementById('items-container')
+            container.innerHTML = currentOrderItems.map((item, i) => `
+            <div class="bg-white dark:bg-white/5 rounded-2xl p-4 grid grid-cols-12 gap-3 items-end">
+                <div class="col-span-12 sm:col-span-4"><input value="${item.name}" placeholder="Item name" oninput="currentOrderItems[${i}].name=this.value" class="w-full bg-transparent border-b border-gray-300 dark:border-white/30 py-2 focus:border-cyan-400 outline-none"></div>
+                <div class="col-span-12 sm:col-span-3"><select onchange="currentOrderItems[${i}].category=this.value;renderOrderItems()" class="w-full bg-transparent border-b border-gray-300 dark:border-white/30 py-2 focus:border-cyan-400">${Object.keys(pricingRules.categories).map(k=>`<option value="${k}" ${k===item.category?'selected':''}>${k}</option>`).join('')}</select></div>
+                <div class="col-span-12 sm:col-span-2"><input type="number" value="${item.weight}" step="0.1" oninput="currentOrderItems[${i}].weight=parseFloat(this.value);renderOrderItems()" class="w-full bg-transparent border-b border-gray-300 dark:border-white/30 py-2 focus:border-cyan-400 text-center"></div>
+                <div class="col-span-12 sm:col-span-1"><input type="number" value="${item.qty}" oninput="currentOrderItems[${i}].qty=parseInt(this.value);renderOrderItems()" class="w-full bg-transparent border-b border-gray-300 dark:border-white/30 py-2 focus:border-cyan-400 text-center"></div>
+                <div class="col-span-12 sm:col-span-2 flex justify-end items-center gap-2"><span class="font-semibold text-cyan-400">${formatUGX(calculateItemPrice(item))}</span><button onclick="currentOrderItems.splice(${i},1);renderOrderItems()" class="text-red-400"><i class="fa fa-trash"></i></button></div>
+            </div>`).join('')
+
+            const total = calculateOrderTotal(currentOrderItems)
+            document.getElementById('order-total-display').textContent = formatUGX(total)
+            document.getElementById('pricing-breakdown').innerHTML = currentOrderItems.length ? currentOrderItems.map(i => `<div class="flex justify-between"><span>${i.name||'Item'} × ${i.qty}</span><span>${formatUGX(calculateItemPrice(i))}</span></div>`).join('') : `<p class="opacity-50 text-center py-8">Add items above</p>`
+        }
+
+        function createNewOrder() {
+            if (!currentOrderItems.length) return alert("Add at least one item")
+            const clientId = parseInt(document.getElementById('order-client-select').value)
+            if (!clientId) return alert("Select a client")
+            const client = clients.find(c => c.id === clientId)
+            const newOrder = {
+                id: generateOrderId(),
+                clientId,
+                clientName: client.name,
+                date: new Date().toISOString().slice(0,10),
+                staff: currentUser.name.split(' ')[0],
+                destination: document.getElementById('order-destination').value || "Unknown",
+                method: "air",
+                status: "Received",
+                total: calculateOrderTotal(currentOrderItems),
+                items: JSON.parse(JSON.stringify(currentOrderItems))
+            }
+            orders.unshift(newOrder)
+            hideModal('new-order-modal')
+            loadOrdersView()
+            setTimeout(() => showReceipt(newOrder), 600)
+        }
+
+        function showReceipt(order) {
+            const content = document.getElementById('receipt-content')
+            content.innerHTML = `
+            <div class="text-center mb-8">
+                <i class="fa fa-truck text-5xl text-cyan-400 mb-3"></i>
+                <div class="logo-font text-4xl">Kasmac Logistics Ltd</div>
+                <p class="text-xs text-gray-500">Order #${order.id}</p>
+            </div>
+            <div class="flex justify-between mb-8"><div><strong>${order.clientName}</strong><br>${order.date}</div><div class="text-right">${order.destination}<br><span class="uppercase text-emerald-600">${order.status}</span></div></div>
+            ${order.items.map(i => `<div class="flex justify-between py-1"><span>${i.name} × ${i.qty} (${i.weight}kg)</span><span>${formatUGX(calculateItemPrice(i))}</span></div>`).join('')}
+            <div class="border-t pt-6 mt-6 flex justify-between text-2xl font-semibold"><span>Total</span><span>${formatUGX(order.total)}</span></div>`
+            document.getElementById('receipt-modal').classList.remove('hidden')
+            document.getElementById('receipt-modal').classList.add('flex')
+        }
+
+        function printReceipt() { window.print() }
+
+        // ====================== ANALYTICS ======================
+        function loadAnalyticsView() {
+            const area = document.getElementById('content-area')
+            area.innerHTML = `<h3 class="text-2xl font-semibold mb-6 dark:text-white">Business Analytics</h3><div class="grid grid-cols-1 lg:grid-cols-2 gap-6"><div class="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-3xl p-8"><h4 class="mb-4 dark:text-white">Monthly Revenue</h4><canvas id="analyticsRevenueChart" class="h-96"></canvas></div><div class="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-3xl p-8"><h4 class="mb-4 dark:text-white">Staff Performance</h4><div class="space-y-8 mt-6"><div class="flex justify-between"><span>Sarah Nakitto</span><span class="font-semibold">UGX 1.8M</span></div><div class="h-3 bg-gray-200 dark:bg-white/10 rounded-3xl"><div class="h-3 w-4/5 bg-cyan-400 rounded-3xl"></div></div><div class="flex justify-between"><span>Michael Okello</span><span class="font-semibold">UGX 920k</span></div><div class="h-3 bg-gray-200 dark:bg-white/10 rounded-3xl"><div class="h-3 w-1/2 bg-cyan-400 rounded-3xl"></div></div></div></div></div>`
+            setTimeout(() => {
+                new Chart(document.getElementById('analyticsRevenueChart'), { type:'bar', data:{ labels:['Jan','Feb','Mar','Apr'], datasets:[{ label:'Revenue', data:[1240000,890000,2100000,1450000], backgroundColor:'#00d4ff' }] } })
+            }, 100)
+        }
+
+        // ====================== PRICING ENGINE (REFINED + MODALS) ======================
+        function loadPricingView() {
+            if (currentRole === 'staff') {
+                document.getElementById('content-area').innerHTML = `<div class="text-center py-20 text-3xl">🔒 Pricing is only visible to Admin &amp; Super Admin</div>`
+                return
+            }
+            const area = document.getElementById('content-area')
+            area.innerHTML = `
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h3 class="text-3xl font-semibold dark:text-white">Pricing Engine</h3>
+                    <p class="text-cyan-400 text-sm">Auto-calculates • Fully editable</p>
+                </div>
+                <button onclick="openPricingModal()" class="px-6 py-3 bg-cyan-400 text-black font-medium rounded-3xl flex items-center gap-x-2">
+                    <i class="fa fa-sliders"></i> Manage Rules
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Weight -->
+                <div class="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-3xl p-8">
+                    <h4 class="font-semibold mb-4 dark:text-white">Weight Tiers</h4>
+                    <div class="space-y-4" id="pricing-weight-display"></div>
+                </div>
+                <!-- Categories -->
+                <div class="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-3xl p-8">
+                    <h4 class="font-semibold mb-4 dark:text-white">Categories</h4>
+                    <div class="grid grid-cols-2 gap-4" id="pricing-category-display"></div>
+                </div>
+            </div>`
+            renderPricingPreview()
+        }
+
+        function renderPricingPreview() {
+            // Weight
+            document.getElementById('pricing-weight-display').innerHTML = pricingRules.weight.map(r => `
+                <div class="flex justify-between items-center bg-gray-50 dark:bg-white/10 p-4 rounded-2xl">
+                    <div class="text-sm">${r.min} – ${r.max === Infinity ? '∞' : r.max} kg</div>
+                    <div class="font-semibold text-cyan-400">${formatUGX(r.price)}</div>
+                </div>`).join('')
+
+            // Categories
+            const catHTML = Object.entries(pricingRules.categories).map(([cat, rule]) => `
+                <div class="bg-gray-50 dark:bg-white/10 p-4 rounded-2xl">
+                    <div class="uppercase text-xs mb-1">${cat}</div>
+                    <div class="text-2xl font-semibold">${formatUGX(rule.base)}</div>
+                    ${Object.keys(rule.sub).length ? `<div class="text-xs mt-3 flex flex-wrap gap-1">${Object.entries(rule.sub).map(([k,v])=>`<span class="px-3 py-px bg-white dark:bg-white/10 rounded-3xl">${k} • ${formatUGX(v)}</span>`).join('')}</div>` : ''}
+                </div>`).join('')
+            document.getElementById('pricing-category-display').innerHTML = catHTML
+        }
+
+        function openPricingModal() {
+            document.getElementById('pricing-modal').classList.remove('hidden')
+            document.getElementById('pricing-modal').classList.add('flex')
+            switchPricingTab(0) // default to weight
+        }
+
+        function switchPricingTab(tab) {
+            document.querySelectorAll('.pricing-tab').forEach((el,i) => {
+                el.classList.toggle('border-cyan-400', i === tab)
+                el.classList.toggle('text-cyan-400', i === tab)
+            })
+            document.getElementById('weight-tab-content').classList.toggle('hidden', tab !== 0)
+            document.getElementById('category-tab-content').classList.toggle('hidden', tab !== 1)
+            if (tab === 0) renderWeightRulesTable()
+            else renderCategoryList()
+        }
+
+        function renderWeightRulesTable() {
+            const tbody = document.getElementById('weight-rules-body')
+            tbody.innerHTML = pricingRules.weight.map((r,i) => `
+                <tr class="border-b border-gray-100 dark:border-white/10">
+                    <td class="py-4">${r.min}</td>
+                    <td class="py-4">${r.max === Infinity ? '∞' : r.max}</td>
+                    <td class="text-right py-4 font-semibold">${formatUGX(r.price)}</td>
+                    <td class="py-4 text-center"><button onclick="deleteWeightRule(${i})" class="text-red-400"><i class="fa fa-trash"></i></button></td>
+                </tr>`).join('')
+        }
+
+        function deleteWeightRule(i) {
+            if (confirm('Delete this tier?')) {
+                pricingRules.weight.splice(i,1)
+                renderWeightRulesTable()
+                renderPricingPreview()
+            }
+        }
+
+        function showAddWeightRule() {
+            hideModal('pricing-modal')
+            document.getElementById('add-weight-modal').classList.remove('hidden')
+            document.getElementById('add-weight-modal').classList.add('flex')
+        }
+
+        function saveNewWeightRule() {
+            const min = parseFloat(document.getElementById('new-min-kg').value)
+            const max = parseFloat(document.getElementById('new-max-kg').value)
+            const price = parseFloat(document.getElementById('new-tier-price').value)
+            if (isNaN(min) || isNaN(max) || isNaN(price)) return alert("Fill all fields")
+            pricingRules.weight.push({ min, max: max === Infinity ? Infinity : max, price })
+            pricingRules.weight.sort((a,b) => a.min - b.min)
+            hideModal('add-weight-modal')
+            openPricingModal()
+            renderPricingPreview()
+        }
+
+        function renderCategoryList() {
+            const container = document.getElementById('category-list')
+            container.innerHTML = Object.entries(pricingRules.categories).map(([cat, rule]) => `
+                <div class="bg-gray-50 dark:bg-white/10 p-5 rounded-3xl">
+                    <div class="flex justify-between"><span class="font-medium">${cat}</span><span class="font-semibold">${formatUGX(rule.base)}</span></div>
+                    ${Object.keys(rule.sub).length ? `<div class="mt-4 text-xs flex flex-wrap gap-x-3">${Object.entries(rule.sub).map(([k,v])=>`<div>${k} <span class="font-medium">${formatUGX(v)}</span></div>`).join('')}</div>` : `<div class="text-xs opacity-60 mt-4">No sub-rules</div>`}
+                </div>`).join('')
+        }
+
+        function showAddCategoryModal() {
+            hideModal('pricing-modal')
+            document.getElementById('add-category-modal').classList.remove('hidden')
+            document.getElementById('add-category-modal').classList.add('flex')
+        }
+
+        function saveNewCategory() {
+            const name = document.getElementById('new-category-name').value.trim()
+            const base = parseInt(document.getElementById('new-category-base').value)
+            if (!name) return alert("Category name required")
+            pricingRules.categories[name] = { base, sub: {} }
+            hideModal('add-category-modal')
+            openPricingModal()
+            renderPricingPreview()
+        }
+
+        // ====================== OTHER VIEWS ======================
+        function loadStaffView() { document.getElementById('content-area').innerHTML = `<div class="text-center py-24 text-3xl font-light dark:text-white">👷‍♀️ Staff Management (Super Admin)</div>` }
+        function loadReceiptsView() { loadOrdersView() }
+        function loadExportView() {
+            document.getElementById('content-area').innerHTML = `
+            <div class="max-w-sm mx-auto text-center py-24">
+                <i class="fa fa-file-pdf-o text-8xl opacity-30 mb-8"></i>
+                <h3 class="text-3xl font-semibold mb-2 dark:text-white">Export &amp; Backup</h3>
+                <button onclick="exportDemoData()" class="mt-8 px-10 py-5 bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-semibold rounded-3xl">DOWNLOAD FULL BACKUP (CSV + JSON)</button>
+            </div>`
+        }
+        function exportDemoData() { alert("✅ Backup downloaded (demo mode)") }
+
+        function showNotifications() { alert("🔔 3 new updates: 1 order delivered, 2 clients added") }
+
+        function handleGlobalSearch() {
+            const q = document.getElementById('global-search').value.trim()
+            if (q) alert(`🔍 Found results for "${q}"\n\n(Full search would filter live tables)`)
+        }
+
+        // ====================== BOOT ======================
+        function initializeApp() {
+            initTailwind()
+            loadDemoData()
+
+            // Load saved theme
+            if (localStorage.getItem('theme') === 'light') document.documentElement.classList.remove('dark')
+
+            console.log('%c✅ Kasmac Logistics Ltd fully responsive + Light mode + Enhanced Pricing', 'background:#00d4ff;color:#000;padding:2px 6px;border-radius:4px')
+        }
+
+        window.onload = initializeApp
+    </script>
+</body>
+</html>
